@@ -10,6 +10,7 @@ import { LocalBusinessJsonLd } from '@/components/seo/local-business-json-ld'
 import { siteConfig } from '@/config/site'
 import { getBookingSettings } from '@/lib/booking/settings'
 import { getFeaturedDresses } from '@/lib/getFeaturedDresses'
+import { getHeroSlides } from '@/lib/getHeroSlides'
 
 export const metadata: Metadata = {
   alternates: {
@@ -22,16 +23,17 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const [featuredDresses, settings] = await Promise.all([
+  const [featuredDresses, settings, slides] = await Promise.all([
     getFeaturedDresses(),
     getBookingSettings(),
+    getHeroSlides(),
   ])
 
   return (
     <>
       <LocalBusinessJsonLd settings={settings} />
       <main>
-        <HeroSection />
+        <HeroSection slides={slides} />
         <JourneySplit />
         <ServiceHighlights />
         <FeaturedDresses dresses={featuredDresses} />
