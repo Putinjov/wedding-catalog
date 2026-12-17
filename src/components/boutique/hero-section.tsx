@@ -1,15 +1,11 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
-import { Media } from '@/components/Media'
+import { HeroVideo } from '@/components/boutique/hero-video'
 import { Button } from '@/components/ui/button'
 import { siteConfig } from '@/config/site'
-import type { Media as MediaType } from '@/payload-types'
 
-interface HeroSectionProps {
-  image?: MediaType | null
-}
-
-export function HeroSection({ image }: HeroSectionProps) {
+export function HeroSection() {
   return (
     <section className="bg-background">
       <div className="container grid gap-10 py-14 md:py-20 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-16">
@@ -33,24 +29,15 @@ export function HeroSection({ image }: HeroSectionProps) {
           </div>
         </div>
 
-        <div className="relative min-h-[26rem] overflow-hidden bg-secondary md:min-h-[34rem]">
-          {image ? (
-            <Media
-              className="relative block h-full min-h-[26rem] md:min-h-[34rem]"
-              fill
-              imgClassName="object-cover"
-              pictureClassName="relative block h-full w-full"
-              priority
-              resource={image}
-              size="(max-width: 1024px) 100vw, 52vw"
-            />
-          ) : (
-            <div className="flex h-full min-h-[26rem] items-center justify-center px-8 text-center md:min-h-[34rem]">
-              <p className="max-w-xs font-serif text-3xl leading-tight text-muted-foreground">
-                A quiet edit of gowns for modern ceremonies.
-              </p>
-            </div>
-          )}
+        <div className="relative mx-auto aspect-[9/16] w-full max-w-[25rem] overflow-hidden bg-secondary">
+          <Image
+            alt="Lace wedding gown with a sheer cape"
+            className="object-cover"
+            fill
+            preload
+            src="/brand/hero-v1/gown.webp"
+          />
+          <HeroVideo />
         </div>
       </div>
     </section>

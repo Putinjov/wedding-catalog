@@ -77,6 +77,10 @@ const nextConfig: NextConfig = {
         headers: baselineSecurityHeaders,
       },
       ...getPrivateBookingHeaderRules(),
+      {
+        source: '/brand/hero-v1/:file',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
     ]
   },
   webpack: (webpackConfig) => {
