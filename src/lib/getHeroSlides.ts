@@ -28,7 +28,7 @@ async function queryHeroSlides(): Promise<HeroSlide[]> {
   const positions = new Map<string, number>()
   for (const row of settings.slides ?? []) {
     const id = typeof row.dress === 'string' ? row.dress : row.dress?.id
-    if (id && !positions.has(id)) positions.set(id, row.position ?? 25)
+    if (id && !positions.has(id)) positions.set(id, row.position ?? 50)
   }
   const ids = [...positions.keys()]
   const { docs } = await payload.find({
@@ -55,7 +55,7 @@ async function queryHeroSlides(): Promise<HeroSlide[]> {
       alt: image.alt,
       src,
       mobileSrc: getMediaUrl(image.card.url || image.full.url, image.full.updatedAt),
-      position: positions.get(dress.id) ?? 25,
+      position: positions.get(dress.id) ?? 50,
     })
   }
   return slides.slice(0, ids.length || 3)
