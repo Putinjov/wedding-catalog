@@ -33,7 +33,7 @@ export const HomepageSlideshow: GlobalConfig = {
           type: 'number',
           min: 0,
           max: 100,
-          defaultValue: 25,
+          defaultValue: 50,
           admin: { description: '0 shows the top of the photo, 100 shows the bottom.' },
         },
       ],
