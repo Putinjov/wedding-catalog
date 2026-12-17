@@ -153,11 +153,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     'booking-settings': BookingSetting;
+    'homepage-slideshow': HomepageSlideshow;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
+    'homepage-slideshow': HomepageSlideshowSelect<false> | HomepageSlideshowSelect<true>;
   };
   locale: 'en' | 'uk';
   widgets: {
@@ -3006,6 +3008,27 @@ export interface BookingSetting {
   createdAt?: string | null;
 }
 /**
+ * Drag to reorder. Leave empty to show up to three public dresses in catalogue order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage-slideshow".
+ */
+export interface HomepageSlideshow {
+  id: string;
+  slides?:
+    | {
+        dress: string | Dress;
+        /**
+         * 0 shows the top of the photo, 100 shows the bottom.
+         */
+        position?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -3127,6 +3150,22 @@ export interface BookingSettingsSelect<T extends boolean = true> {
               item?: T;
               id?: T;
             };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage-slideshow_select".
+ */
+export interface HomepageSlideshowSelect<T extends boolean = true> {
+  slides?:
+    | T
+    | {
+        dress?: T;
+        position?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

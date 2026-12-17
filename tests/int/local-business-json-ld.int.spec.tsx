@@ -19,6 +19,8 @@ import { privacyContactEmail } from '@/config/privacy'
 import { siteConfig } from '@/config/site'
 import { buildLocalBusinessJsonLd } from '@/lib/local-business-json-ld'
 
+vi.mock('@/lib/getHeroSlides', () => ({ getHeroSlides: async () => [] }))
+
 vi.mock('@/lib/getFeaturedDresses', () => ({
   getFeaturedDresses: vi.fn().mockResolvedValue([]),
 }))

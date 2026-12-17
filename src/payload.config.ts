@@ -38,6 +38,7 @@ import { normalizePublicAssetOrigin } from './config/site-url'
 import { Footer } from './Footer/config'
 import { defaultLexical } from './fields/defaultLexical'
 import { Header } from './Header/config'
+import { HomepageSlideshow } from './HomepageSlideshow/config'
 import { cleanupExpiredAppointmentHoldsTask } from './jobs/cleanupExpiredAppointmentHolds'
 import { sendAppointmentEmailTask } from './jobs/sendAppointmentEmail'
 import { plugins } from './plugins'
@@ -156,7 +157,7 @@ export default buildConfig({
   ],
   cors: [getServerSideURL()].filter(Boolean),
   email: getEmailAdapter(environment),
-  globals: [Header, Footer, BookingSettings],
+  globals: [Header, Footer, BookingSettings, HomepageSlideshow],
   plugins: [
     ...plugins,
     s3Storage({

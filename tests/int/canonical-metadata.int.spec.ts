@@ -74,6 +74,8 @@ vi.mock('@/components/ui/button', () => ({
   Button: () => null,
 }))
 
+vi.mock('@/lib/getHeroSlides', () => ({ getHeroSlides: async () => [] }))
+
 vi.mock('@/lib/getFeaturedDresses', () => ({
   getFeaturedDresses: vi.fn(),
 }))

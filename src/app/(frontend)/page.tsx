@@ -10,7 +10,7 @@ import { LocalBusinessJsonLd } from '@/components/seo/local-business-json-ld'
 import { siteConfig } from '@/config/site'
 import { getBookingSettings } from '@/lib/booking/settings'
 import { getFeaturedDresses } from '@/lib/getFeaturedDresses'
-import type { Media } from '@/payload-types'
+import { getHeroSlides } from '@/lib/getHeroSlides'
 
 export const metadata: Metadata = {
   alternates: {
@@ -22,22 +22,18 @@ export const metadata: Metadata = {
   },
 }
 
-function getHeroImage(dresses: Awaited<ReturnType<typeof getFeaturedDresses>>): Media | null {
-  return dresses.find((dress) => dress.media.main)?.media.main?.full ?? null
-}
-
 export default async function HomePage() {
-  const [featuredDresses, settings] = await Promise.all([
+  const [featuredDresses, settings, slides] = await Promise.all([
     getFeaturedDresses(),
     getBookingSettings(),
+    getHeroSlides(),
   ])
-  const heroImage = getHeroImage(featuredDresses)
 
   return (
     <>
       <LocalBusinessJsonLd settings={settings} />
       <main>
-        <HeroSection image={heroImage} />
+        <HeroSection slides={slides} />
         <JourneySplit />
         <ServiceHighlights />
         <FeaturedDresses dresses={featuredDresses} />
