@@ -9,15 +9,15 @@ export function HeroSection({ slides }: { slides: HeroSlide[] }) {
   return (
     <section
       aria-label="Bridal collection"
-      className="relative isolate flex min-h-[max(34rem,calc(100svh-2.3rem))] items-end overflow-hidden bg-brand-charcoal text-white sm:items-center"
+      className="relative isolate overflow-hidden bg-brand-charcoal text-white md:flex md:aspect-video md:max-h-[calc(100svh-2.3rem)] md:min-h-[25rem] md:items-center"
     >
       <HeroSlideshow key={slides.map(({ src }) => src).join('|')} slides={slides} />
-      <div className="container pt-28 pb-32 sm:py-28">
+      <div className="container relative py-12 md:py-20 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-[1200ms]">
         <p className="text-xs uppercase tracking-[0.2em]">
           {publicBusinessAddress.addressLocality} · {publicBusinessAddress.addressRegion}
         </p>
-        <h1 className="mt-5 mb-9 font-serif text-[clamp(2.6rem,6.6vw,7.5rem)] leading-[0.98]">
-          Luxury, <em className="block">you can afford</em>
+        <h1 className="mt-5 mb-9 font-serif text-[clamp(2.6rem,5.6vw,7.5rem)] leading-[0.98]">
+          Luxury <em className="block">you can afford</em>
         </h1>
         <div className="flex flex-wrap gap-3">
           <Button

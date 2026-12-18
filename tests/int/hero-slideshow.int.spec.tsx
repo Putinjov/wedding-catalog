@@ -10,24 +10,22 @@ vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('payload', () => ({ getPayload: async () => ({ find, findGlobal }) }))
 vi.mock('next/cache', () => ({ unstable_cache: (query: unknown) => query }))
 
-const slides = ['Eva', 'Michelle', 'Olivia'].map((name) => ({
+const slides = ['Eva', 'Hannah', 'Laura'].map((name) => ({
   name,
   alt: name,
   src: '/media/' + name + '.jpg',
   mobileSrc: '/media/' + name + '-small.jpg',
-  position: 25,
 }))
 
-function mount(reduced = false, size = 3) {
+function mount(size = 3) {
   vi.useFakeTimers()
-  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: reduced }))
   return render(<HeroSection slides={slides.slice(0, size)} />)
 }
 
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
-  vi.unstubAllGlobals()
+  vi.clearAllMocks()
 })
 
 it('only renders the first image and both catalogue links before hydration', () => {
@@ -35,7 +33,7 @@ it('only renders the first image and both catalogue links before hydration', () 
   expect(html).toContain('href="/buy"')
   expect(html).toContain('href="/rent"')
   expect(html).toContain('Eva-small.jpg')
-  expect(html).not.toContain('Michelle.jpg')
+  expect(html).not.toContain('Hannah.jpg')
 })
 
 async function loadPhoto(name: string) {
@@ -46,65 +44,72 @@ async function loadPhoto(name: string) {
   })
 }
 
-it('waits seven seconds, pauses and supports manual navigation', async () => {
+it('never rotates automatically and exposes only manual navigation', async () => {
   mount()
   await loadPhoto('Eva')
-  await loadPhoto('Michelle')
-  act(() => vi.advanceTimersByTime(6999))
+  act(() => vi.advanceTimersByTime(60000))
   expect(screen.getByText('Eva')).toBeTruthy()
-  act(() => vi.advanceTimersByTime(1))
-  expect(screen.getByText('Michelle')).toBeTruthy()
-  fireEvent.click(screen.getByLabelText('Pause slideshow'))
-  act(() => vi.advanceTimersByTime(14000))
-  expect(screen.getByText('Michelle')).toBeTruthy()
+  expect(screen.queryByLabelText('Pause slideshow')).toBeNull()
+  expect(screen.queryByLabelText('Play slideshow')).toBeNull()
+  fireEvent.click(screen.getByLabelText('Next dress'))
+  expect(screen.getByText('Eva')).toBeTruthy()
+  await loadPhoto('Hannah')
+  expect(screen.getByText('Hannah')).toBeTruthy()
+  act(() => vi.advanceTimersByTime(60000))
+  expect(screen.getByText('Hannah')).toBeTruthy()
   fireEvent.click(screen.getByLabelText('Previous dress'))
   expect(screen.getByText('Eva')).toBeTruthy()
 })
 
-it('keeps the previous photo while loading and never rotates with reduced motion', async () => {
-  mount(true)
-  await loadPhoto('Eva')
-  act(() => vi.advanceTimersByTime(14000))
-  expect(screen.getByText('Eva')).toBeTruthy()
-  fireEvent.click(screen.getByLabelText('Next dress'))
-  expect(screen.getByText('Eva')).toBeTruthy()
-  await loadPhoto('Michelle')
-  expect(screen.getByText('Michelle')).toBeTruthy()
-  expect(screen.queryByLabelText('Pause slideshow')).toBeNull()
-})
-
 it('keeps navigation after an image fails and hides single-slide controls', () => {
-  mount(false, 1)
+  mount(1)
   expect(screen.queryByRole('button')).toBeNull()
   fireEvent.error(screen.getByAltText('Eva'))
   expect(screen.queryByRole('img')).toBeNull()
   expect(screen.getAllByRole('link')).toHaveLength(2)
 })
 
-it('orders public results by admin selection and omits unavailable and duplicate references', async () => {
-  findGlobal.mockResolvedValue({
-    slides: [{ dress: '2', position: 0 }, { dress: '3' }, { dress: '1' }, { dress: '2' }],
-  })
-  find
-    .mockResolvedValueOnce({
-      docs: slides.slice(0, 2).map((s, i) => ({
-        name: s.name, id: String(i + 1), mainImage: s.name,
-      })),
-    })
-    .mockResolvedValueOnce({ docs: slides.map((s) => ({ id: s.name, url: s.src })) })
+it('uses the five editorial photos independently of catalogue records when no uploads exist', async () => {
+  findGlobal.mockResolvedValue({ slides: [{ dress: 'legacy-id', position: 50 }] })
   const result = await getHeroSlides()
-  expect(result.map((s) => s.name)).toEqual(['Michelle', 'Eva'])
-  expect(result[0].position).toBe(0)
+  expect(result.map((slide) => slide.name)).toEqual([
+    'Hannah',
+    'Ciara',
+    'Laura',
+    'Eva',
+    'Katherine',
+  ])
+  expect(result[0].src).toBe('/hero/hannah-desktop.webp')
+  expect(result[0].mobileSrc).toBe('/hero/hannah-mobile.webp')
+  expect(find).not.toHaveBeenCalled()
+})
+
+it('resolves uploaded images in admin order, skipping missing and duplicate images', async () => {
+  findGlobal.mockResolvedValue({
+    heroSlides: [
+      { name: 'Laura', desktopImage: '2', mobileImage: '3' },
+      { name: 'Missing', desktopImage: '99' },
+      { name: 'Eva', desktopImage: '1' },
+      { name: 'Duplicate', desktopImage: '2' },
+    ],
+  })
+  find.mockResolvedValue({
+    docs: [
+      { id: '1', mimeType: 'image/webp', url: '/media/eva.webp' },
+      { id: '2', mimeType: 'image/webp', url: '/media/laura.webp', alt: 'Laura gown' },
+      { id: '3', mimeType: 'image/webp', url: '/media/laura-mobile.webp' },
+    ],
+  })
+  const result = await getHeroSlides()
+  expect(result.map((slide) => slide.name)).toEqual(['Laura', 'Eva'])
+  expect(result[0]).toEqual({
+    name: 'Laura',
+    alt: 'Laura gown',
+    src: '/media/laura.webp',
+    mobileSrc: '/media/laura-mobile.webp',
+  })
+  expect(result[1].mobileSrc).toBe('/media/eva.webp')
   expect(find).toHaveBeenCalledWith(
-    expect.objectContaining({
-      overrideAccess: false,
-      draft: false,
-      where: expect.objectContaining({
-        and: expect.arrayContaining([
-          { publicVisibility: { equals: 'public' } },
-          { _status: { equals: 'published' } },
-        ]),
-      }),
-    }),
+    expect.objectContaining({ collection: 'media', overrideAccess: false }),
   )
 })

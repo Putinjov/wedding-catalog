@@ -1,137 +1,100 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import type { HeroSlide } from '@/lib/getHeroSlides'
 
 export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
   const [failed, setFailed] = useState<string[]>([])
-  const photos = slides.filter((slide) => !failed.includes(slide.src))
-  const count = photos.length
   const [index, setIndex] = useState(0)
-  const current = index % (count || 1)
-  const [paused, setPaused] = useState(false)
-  const [reduced, setReduced] = useState(true)
   const [loaded, setLoaded] = useState<string[]>([])
   const [lastShown, setLastShown] = useState('')
+  const photos = slides.filter((slide) => !failed.includes(slide.src))
+  const count = photos.length
+  const current = index % (count || 1)
   const target = photos[current]
   const ready = target && loaded.includes(target.src)
   const active = ready ? target : (photos.find((slide) => slide.src === lastShown) ?? target)
-  const rotating = count > 1 && !paused && !reduced
-
-  useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(motion.matches)
-    update()
-    motion.addEventListener('change', update)
-    return () => motion.removeEventListener('change', update)
-  }, [])
-
-  useEffect(() => {
-    if (!ready || !rotating) return
-    const timer = window.setTimeout(() => {
-      setLastShown(target.src)
-      setIndex((current + 1) % count)
-    }, 7000)
-    return () => window.clearTimeout(timer)
-  }, [rotating, ready, current, count, target])
 
   function move(direction: number) {
-    setPaused(true)
-    if (ready) setLastShown(target.src)
+    if (count < 2) return
+    if (active) setLastShown(active.src)
     setIndex((current + direction + count) % count)
   }
 
   return (
     <>
-      {photos.map((slide, i) => {
-        if (i !== current && !loaded.includes(slide.src) && !(ready && i === (current + 1) % count))
-          return null
-        return (
-          <picture
-            key={slide.src}
-            className={`absolute inset-0 -z-20 transition-opacity duration-1000 motion-reduce:transition-none ${slide === active ? 'opacity-100' : 'opacity-0'}`}
-          >
-            <source media="(max-width: 639px)" srcSet={slide.mobileSrc} />
-            <Image
-              alt={slide === active ? slide.alt : ''}
-              aria-hidden={slide !== active}
-              fill
-              unoptimized
-              className="object-cover object-center sm:object-[center_var(--crop)]"
-              style={{ '--crop': slide.position + '%' } as CSSProperties}
-              src={slide.src}
-              loading="eager"
-              fetchPriority={i === current ? 'high' : 'low'}
-              onLoad={() =>
-                setLoaded((previous) =>
-                  previous.includes(slide.src) ? previous : [...previous, slide.src],
-                )
-              }
-              onError={() => {
-                if (i < current) setIndex(current - 1)
-                setFailed((previous) => [...previous, slide.src])
-              }}
-            />
-          </picture>
-        )
-      })}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-b from-black/70 via-black/10 to-black/75"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-t from-black/50 to-transparent sm:bg-linear-to-r sm:from-black/70 sm:to-70%"
-      />
       {active && (
-        <div className="absolute inset-x-0 bottom-5 container flex items-center justify-between gap-2">
-          <span
-            aria-live={rotating ? 'off' : 'polite'}
-            className="truncate font-serif text-2xl italic"
-          >
+        <div className="relative aspect-[2/3] max-h-[72svh] overflow-hidden md:absolute md:inset-0 md:-z-10 md:aspect-auto md:max-h-none">
+          {photos.map((slide, i) => {
+            if (i !== current && slide !== active && !loaded.includes(slide.src)) return null
+            return (
+              <picture
+                key={slide.src}
+                className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out motion-reduce:transition-none ${slide === active ? 'opacity-100' : 'opacity-0'} ${i === 0 && !lastShown ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-[1200ms]' : ''}`}
+              >
+                <source media="(max-width: 767px)" srcSet={slide.mobileSrc} />
+                <Image
+                  alt={slide === active ? slide.alt : ''}
+                  aria-hidden={slide !== active}
+                  fill
+                  unoptimized
+                  className="object-contain md:object-right"
+                  src={slide.src}
+                  loading="eager"
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  onLoad={() =>
+                    setLoaded((previous) =>
+                      previous.includes(slide.src) ? previous : [...previous, slide.src],
+                    )
+                  }
+                  onError={() => {
+                    if (i < current) setIndex(current - 1)
+                    setFailed((previous) => [...previous, slide.src])
+                  }}
+                />
+              </picture>
+            )
+          })}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/45 to-transparent"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-black/60 via-black/10 to-transparent md:block"
+          />
+        </div>
+      )}
+      {active && (
+        <div className="container flex items-center justify-between gap-4 py-4 md:absolute md:bottom-5 md:left-1/2 md:z-10 md:-translate-x-1/2 md:justify-start md:py-0">
+          <span aria-live="polite" className="min-w-0 truncate font-serif text-2xl italic">
             {active.name}
           </span>
           {count > 1 && (
-            <>
-              <span className="absolute left-1/2 hidden -translate-x-1/2 text-sm tracking-widest sm:block">
-                {current + 1} / {count}
-              </span>
-              <div className="flex gap-2">
-                {!reduced && (
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    className="size-11 rounded-full bg-black/30"
-                    aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-                    onClick={() => setPaused(!paused)}
-                  >
-                    {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
-                  </Button>
-                )}
-                <Button
-                  size="icon"
-                  variant="outline"
-                  className="size-11 rounded-full bg-black/30"
-                  aria-label="Previous dress"
-                  onClick={() => move(-1)}
-                >
-                  <ArrowLeft aria-hidden />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  className="size-11 rounded-full bg-black/30"
-                  aria-label="Next dress"
-                  onClick={() => move(1)}
-                >
-                  <ArrowRight aria-hidden />
-                </Button>
-              </div>
-            </>
+            <div className="flex shrink-0 gap-2">
+              <Button
+                size="icon"
+                variant="outline"
+                className="size-11 rounded-full bg-black/30"
+                aria-label="Previous dress"
+                onClick={() => move(-1)}
+              >
+                <ArrowLeft aria-hidden />
+              </Button>
+              <Button
+                size="icon"
+                variant="outline"
+                className="size-11 rounded-full bg-black/30"
+                aria-label="Next dress"
+                onClick={() => move(1)}
+              >
+                <ArrowRight aria-hidden />
+              </Button>
+            </div>
           )}
         </div>
       )}

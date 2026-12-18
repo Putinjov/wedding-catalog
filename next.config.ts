@@ -55,6 +55,9 @@ const nextConfig: NextConfig = {
         pathname: '/brand/**',
       },
       {
+        pathname: '/hero/**',
+      },
+      {
         pathname: '/media/**',
       },
     ],

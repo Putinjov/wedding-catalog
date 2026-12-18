@@ -3008,20 +3008,24 @@ export interface BookingSetting {
   createdAt?: string | null;
 }
 /**
- * Drag to reorder. Leave empty to show up to three public dresses in catalogue order.
+ * Upload your own Hero images and drag to reorder. Leave empty to use the five built-in editorial photographs (Hannah, Ciara, Laura, Eva and Katherine). Visitors change photos manually.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage-slideshow".
  */
 export interface HomepageSlideshow {
   id: string;
-  slides?:
+  heroSlides?:
     | {
-        dress: string | Dress;
+        name: string;
         /**
-         * 0 shows the top of the photo, 100 shows the bottom.
+         * Upload a landscape 16:9 photograph with the subject on the right.
          */
-        position?: number | null;
+        desktopImage: string | Media;
+        /**
+         * Upload a portrait photograph. If empty, the desktop image is used.
+         */
+        mobileImage?: (string | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -3160,11 +3164,12 @@ export interface BookingSettingsSelect<T extends boolean = true> {
  * via the `definition` "homepage-slideshow_select".
  */
 export interface HomepageSlideshowSelect<T extends boolean = true> {
-  slides?:
+  heroSlides?:
     | T
     | {
-        dress?: T;
-        position?: T;
+        name?: T;
+        desktopImage?: T;
+        mobileImage?: T;
         id?: T;
       };
   updatedAt?: T;

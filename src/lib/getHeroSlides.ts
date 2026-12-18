@@ -3,10 +3,8 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import { slideshowTag } from '@/HomepageSlideshow/config'
-import { getCatalogueDressSort } from '@/lib/catalogue'
 import { DRESSES_CACHE_TAG } from '@/lib/dress-cache'
-import { attachDressMedia } from '@/lib/dress-media'
-import { buildPublicDressWhere } from '@/lib/public-dress-filters'
+import type { Media } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export type HeroSlide = {
@@ -14,54 +12,67 @@ export type HeroSlide = {
   alt: string
   src: string
   mobileSrc: string
-  position: number
+}
+
+const defaultSlides: HeroSlide[] = ['Hannah', 'Ciara', 'Laura', 'Eva', 'Katherine'].map((name) => ({
+  name,
+  alt: name + ' wedding gown',
+  src: '/hero/' + name.toLowerCase() + '-desktop.webp',
+  mobileSrc: '/hero/' + name.toLowerCase() + '-mobile.webp',
+}))
+
+function mediaID(value: string | Media | null | undefined): string | undefined {
+  return typeof value === 'string' ? value : value?.id
+}
+
+function imageURL(media: Media | undefined, mobile = false): string {
+  if (!media || !media.mimeType?.startsWith('image/')) return ''
+  const url = mobile
+    ? media.sizes?.large?.url || media.sizes?.medium?.url || media.url
+    : media.url || media.sizes?.xlarge?.url || media.sizes?.large?.url
+  return getMediaUrl(url, media.updatedAt)
 }
 
 async function queryHeroSlides(): Promise<HeroSlide[]> {
   const payload = await getPayload({ config })
-  // Only the server reads the private ordering. Resolve every ID again as a public visitor.
   const settings = await payload.findGlobal({
     slug: 'homepage-slideshow',
     depth: 0,
     overrideAccess: true,
   })
-  const positions = new Map<string, number>()
-  for (const row of settings.slides ?? []) {
-    const id = typeof row.dress === 'string' ? row.dress : row.dress?.id
-    if (id && !positions.has(id)) positions.set(id, row.position ?? 50)
-  }
-  const ids = [...positions.keys()]
+  // Resolve only publicly readable Media; never depend on dress catalogue entries.
+  const rows = settings.heroSlides?.slice(0, 5) ?? []
+  const ids = [
+    ...new Set(rows.flatMap((row) => [mediaID(row.desktopImage), mediaID(row.mobileImage)])),
+  ].filter((id): id is string => Boolean(id))
+  if (!ids.length) return defaultSlides
+
   const { docs } = await payload.find({
-    collection: 'dresses',
+    collection: 'media',
     depth: 0,
-    draft: false,
     overrideAccess: false,
-    limit: ids.length || 5,
-    select: { name: true, mainImage: true },
-    sort: getCatalogueDressSort('buy', 'curated'),
-    where: buildPublicDressWhere({}, ids.length ? [{ id: { in: ids } }] : []),
+    pagination: false,
+    limit: ids.length,
+    where: { id: { in: ids } },
   })
-  const dresses = await attachDressMedia(docs, payload)
-  const ordered = ids.length ? ids.map((id) => dresses.find((doc) => doc.id === id)) : dresses
+  const byID = new Map(docs.map((media) => [media.id, media]))
   const slides: HeroSlide[] = []
-  for (const dress of ordered) {
-    if (!dress) continue
-    const image = dress.media.main
-    if (!image?.full.url) continue
-    const src = getMediaUrl(image.full.url, image.full.updatedAt)
-    if (slides.some((slide) => slide.src === src)) continue
+  for (const row of rows) {
+    const desktop = byID.get(mediaID(row.desktopImage) ?? '')
+    const mobile = byID.get(mediaID(row.mobileImage) ?? '')
+    const src = imageURL(desktop)
+    if (!src || slides.some((slide) => slide.src === src)) continue
     slides.push({
-      name: dress.name,
-      alt: image.alt,
+      name: row.name,
+      alt: desktop?.alt || row.name,
       src,
-      mobileSrc: getMediaUrl(image.card.url || image.full.url, image.full.updatedAt),
-      position: positions.get(dress.id) ?? 50,
+      mobileSrc: imageURL(mobile, true) || imageURL(desktop, true) || src,
     })
   }
-  return slides.slice(0, ids.length || 3)
+  return slides.length ? slides : defaultSlides
 }
 
-export const getHeroSlides = unstable_cache(queryHeroSlides, ['homepage-slides-v2'], {
+export const getHeroSlides = unstable_cache(queryHeroSlides, ['homepage-slides-v3'], {
   tags: [slideshowTag, DRESSES_CACHE_TAG],
   revalidate: 300,
 })
