@@ -250,3 +250,86 @@ html[data-theme='dark'],
 html[data-theme='light'] {
   opacity: initial;
 }
+
+/* Keep the editorial foreground at its original proportions. On wider screens,
+   extend the backdrop rather than cropping the bride or narrowing the hero. */
+.hero-slide-photo {
+  transform-origin: center bottom;
+}
+
+@media (min-width: 48rem) {
+  .hero-editorial {
+    --hero-height: max(25rem, min(56.25vw, calc(100svh - 2.3rem)));
+    height: var(--hero-height);
+  }
+
+  .hero-slide-backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--hero-backdrop-image);
+    background-size: cover;
+    background-position: left center;
+    filter: blur(40px);
+    transform: scale(1.08);
+    opacity: 0.65;
+  }
+
+  .hero-slide-picture {
+    left: auto;
+    width: min(100%, calc(var(--hero-height) * 16 / 9));
+    mask-image: linear-gradient(to right, transparent, black 20%);
+  }
+
+  .hero-slide-photo {
+    transform-origin: right bottom;
+  }
+}
+
+/* A single slow push-in for each manually selected, fully loaded photograph.
+   Inactive photos ease back to their original size while fading out. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slide-photo {
+    transform: scale(1);
+    transition: transform 8s ease-out;
+  }
+
+  .hero-slide-photo[data-zoom='true'] {
+    transform: scale(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .boutique-menu[data-state='open'] {
+    animation: boutique-menu-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .boutique-menu[data-state='closed'] {
+    animation: boutique-menu-exit 320ms cubic-bezier(0.55, 0, 0.8, 0.45) both;
+  }
+
+  .boutique-menu[data-state='open'] .boutique-menu-links > a {
+    animation: boutique-menu-link-enter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(100ms + var(--menu-link-delay, 0ms));
+  }
+
+  .boutique-menu-links > a:nth-child(2) { --menu-link-delay: 55ms; }
+  .boutique-menu-links > a:nth-child(3) { --menu-link-delay: 110ms; }
+  .boutique-menu-links > a:nth-child(4) { --menu-link-delay: 165ms; }
+  .boutique-menu-links > a:nth-child(5) { --menu-link-delay: 220ms; }
+}
+
+@keyframes boutique-menu-enter {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes boutique-menu-exit {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes boutique-menu-link-enter {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}

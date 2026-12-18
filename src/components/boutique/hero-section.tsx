@@ -9,7 +9,7 @@ export function HeroSection({ slides }: { slides: HeroSlide[] }) {
   return (
     <section
       aria-label="Bridal collection"
-      className="relative isolate overflow-hidden bg-brand-charcoal text-white md:flex md:aspect-video md:max-h-[calc(100svh-2.3rem)] md:min-h-[25rem] md:items-center"
+      className="hero-editorial relative isolate w-full overflow-hidden bg-brand-charcoal text-white md:flex md:items-center"
     >
       <HeroSlideshow key={slides.map(({ src }) => src).join('|')} slides={slides} />
       <div className="container relative py-12 md:py-20 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-[1200ms]">

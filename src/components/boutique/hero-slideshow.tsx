@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 import { Button } from '@/components/ui/button'
 import type { HeroSlide } from '@/lib/getHeroSlides'
@@ -32,31 +32,37 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
           {photos.map((slide, i) => {
             if (i !== current && slide !== active && !loaded.includes(slide.src)) return null
             return (
-              <picture
+              <div
                 key={slide.src}
-                className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out motion-reduce:transition-none ${slide === active ? 'opacity-100' : 'opacity-0'} ${i === 0 && !lastShown ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-[1200ms]' : ''}`}
+                className={`hero-slide-backdrop absolute inset-0 transition-opacity duration-[1200ms] ease-out motion-reduce:transition-none ${slide === active ? 'opacity-100' : 'opacity-0'} ${i === 0 && !lastShown ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-[1200ms]' : ''}`}
+                style={
+                  { '--hero-backdrop-image': `url(${JSON.stringify(slide.src)})` } as CSSProperties
+                }
               >
-                <source media="(max-width: 767px)" srcSet={slide.mobileSrc} />
-                <Image
-                  alt={slide === active ? slide.alt : ''}
-                  aria-hidden={slide !== active}
-                  fill
-                  unoptimized
-                  className="object-contain md:object-right"
-                  src={slide.src}
-                  loading="eager"
-                  fetchPriority={i === 0 ? 'high' : 'auto'}
-                  onLoad={() =>
-                    setLoaded((previous) =>
-                      previous.includes(slide.src) ? previous : [...previous, slide.src],
-                    )
-                  }
-                  onError={() => {
-                    if (i < current) setIndex(current - 1)
-                    setFailed((previous) => [...previous, slide.src])
-                  }}
-                />
-              </picture>
+                <picture className="hero-slide-picture absolute inset-0">
+                  <source media="(max-width: 767px)" srcSet={slide.mobileSrc} />
+                  <Image
+                    alt={slide === active ? slide.alt : ''}
+                    aria-hidden={slide !== active}
+                    fill
+                    unoptimized
+                    className="hero-slide-photo object-contain md:object-right"
+                    data-zoom={slide === active && loaded.includes(slide.src)}
+                    src={slide.src}
+                    loading="eager"
+                    fetchPriority={i === 0 ? 'high' : 'auto'}
+                    onLoad={() =>
+                      setLoaded((previous) =>
+                        previous.includes(slide.src) ? previous : [...previous, slide.src],
+                      )
+                    }
+                    onError={() => {
+                      if (i < current) setIndex(current - 1)
+                      setFailed((previous) => [...previous, slide.src])
+                    }}
+                  />
+                </picture>
+              </div>
             )
           })}
           <div

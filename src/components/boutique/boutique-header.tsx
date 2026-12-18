@@ -59,13 +59,16 @@ export function BoutiqueHeader() {
                 <Menu className="size-5" aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent className="w-[18rem] bg-background" side="left">
+            <SheetContent className="boutique-menu w-[18rem] bg-background" side="left">
               <SheetHeader>
                 <SheetTitle className="font-serif text-2xl tracking-[0.04em]">
                   {siteConfig.name}
                 </SheetTitle>
               </SheetHeader>
-              <nav aria-label="Mobile navigation" className="mt-8 flex flex-col gap-1">
+              <nav
+                aria-label="Mobile navigation"
+                className="boutique-menu-links mt-8 flex flex-col gap-1"
+              >
                 {navItems.map((item) => (
                   <SheetClose asChild key={item.href}>
                     <Link

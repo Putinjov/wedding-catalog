@@ -33,6 +33,7 @@ it('only renders the first image and both catalogue links before hydration', () 
   expect(html).toContain('href="/buy"')
   expect(html).toContain('href="/rent"')
   expect(html).toContain('Eva-small.jpg')
+  expect(html).toContain('hero-editorial relative isolate w-full')
   expect(html).not.toContain('Hannah.jpg')
 })
 
@@ -59,6 +60,23 @@ it('never rotates automatically and exposes only manual navigation', async () =>
   expect(screen.getByText('Hannah')).toBeTruthy()
   fireEvent.click(screen.getByLabelText('Previous dress'))
   expect(screen.getByText('Eva')).toBeTruthy()
+})
+
+it('zooms only the loaded active photograph, including after manual navigation', async () => {
+  mount()
+  expect(screen.getByAltText('Eva').getAttribute('data-zoom')).toBe('false')
+  await loadPhoto('Eva')
+  expect(screen.getByAltText('Eva').getAttribute('data-zoom')).toBe('true')
+
+  fireEvent.click(screen.getByLabelText('Next dress'))
+  expect(screen.getByAltText('Eva').getAttribute('data-zoom')).toBe('true')
+  await loadPhoto('Hannah')
+  expect(screen.getByAltText('Hannah').getAttribute('data-zoom')).toBe('true')
+  expect(
+    document
+      .querySelector('source[srcset="/media/Eva-small.jpg"] + img')
+      ?.getAttribute('data-zoom'),
+  ).toBe('false')
 })
 
 it('keeps navigation after an image fails and hides single-slide controls', () => {
