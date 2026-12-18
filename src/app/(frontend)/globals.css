@@ -251,10 +251,23 @@ html[data-theme='light'] {
   opacity: initial;
 }
 
-/* Keep the editorial foreground at its original proportions. On wider screens,
-   extend the backdrop rather than cropping the bride or narrowing the hero. */
+/* Keep the editorial foreground at its original proportions. Extend the
+   backdrop rather than cropping the bride or narrowing the hero. */
 .hero-slide-photo {
+  --hero-zoom-scale: 1.1;
   transform-origin: center bottom;
+}
+
+.hero-slide-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--hero-mobile-backdrop-image);
+  background-size: cover;
+  background-position: center;
+  filter: blur(24px);
+  transform: scale(1.08);
+  opacity: 0.8;
 }
 
 @media (min-width: 48rem) {
@@ -264,14 +277,9 @@ html[data-theme='light'] {
   }
 
   .hero-slide-backdrop::before {
-    content: '';
-    position: absolute;
-    inset: 0;
     background-image: var(--hero-backdrop-image);
-    background-size: cover;
     background-position: left center;
     filter: blur(40px);
-    transform: scale(1.08);
     opacity: 0.65;
   }
 
@@ -282,41 +290,42 @@ html[data-theme='light'] {
   }
 
   .hero-slide-photo {
+    --hero-zoom-scale: 1.12;
     transform-origin: right bottom;
   }
 }
 
-/* A single slow push-in for each manually selected, fully loaded photograph.
-   Inactive photos ease back to their original size while fading out. */
+/* One slow, continuous push-in per manually selected photo. Reset the old
+   photo during its crossfade so selecting it again starts at its original size. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-slide-photo {
     transform: scale(1);
-    transition: transform 8s ease-out;
+    transition: transform 1200ms ease-out;
   }
 
   .hero-slide-photo[data-zoom='true'] {
-    transform: scale(1.035);
+    transform: scale(var(--hero-zoom-scale));
+    transition-duration: 20s;
+    transition-timing-function: linear;
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
   .boutique-menu[data-state='open'] {
-    animation: boutique-menu-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: boutique-menu-enter 720ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
   }
 
   .boutique-menu[data-state='closed'] {
-    animation: boutique-menu-exit 320ms cubic-bezier(0.55, 0, 0.8, 0.45) both;
+    animation: boutique-menu-exit 400ms cubic-bezier(0.55, 0, 0.8, 0.45) both;
   }
 
   .boutique-menu[data-state='open'] .boutique-menu-links > a {
-    animation: boutique-menu-link-enter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(100ms + var(--menu-link-delay, 0ms));
+    animation: boutique-menu-link-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(160ms + var(--menu-link-delay, 0ms));
   }
 
-  .boutique-menu-links > a:nth-child(2) { --menu-link-delay: 55ms; }
-  .boutique-menu-links > a:nth-child(3) { --menu-link-delay: 110ms; }
-  .boutique-menu-links > a:nth-child(4) { --menu-link-delay: 165ms; }
-  .boutique-menu-links > a:nth-child(5) { --menu-link-delay: 220ms; }
+  .boutique-menu-links > a:nth-child(2) { --menu-link-delay: 70ms; }
+  .boutique-menu-links > a:nth-child(3) { --menu-link-delay: 140ms; }
+  .boutique-menu-links > a:nth-child(4) { --menu-link-delay: 210ms; }
+  .boutique-menu-links > a:nth-child(5) { --menu-link-delay: 280ms; }
 }
 
 @keyframes boutique-menu-enter {

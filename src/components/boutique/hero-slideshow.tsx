@@ -28,7 +28,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
   return (
     <>
       {active && (
-        <div className="relative aspect-[2/3] max-h-[72svh] overflow-hidden md:absolute md:inset-0 md:-z-10 md:aspect-auto md:max-h-none">
+        <div className="relative aspect-[2/3] w-full overflow-hidden md:absolute md:inset-0 md:-z-10 md:aspect-auto">
           {photos.map((slide, i) => {
             if (i !== current && slide !== active && !loaded.includes(slide.src)) return null
             return (
@@ -36,7 +36,10 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                 key={slide.src}
                 className={`hero-slide-backdrop absolute inset-0 transition-opacity duration-[1200ms] ease-out motion-reduce:transition-none ${slide === active ? 'opacity-100' : 'opacity-0'} ${i === 0 && !lastShown ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-[1200ms]' : ''}`}
                 style={
-                  { '--hero-backdrop-image': `url(${JSON.stringify(slide.src)})` } as CSSProperties
+                  {
+                    '--hero-backdrop-image': `url(${JSON.stringify(slide.src)})`,
+                    '--hero-mobile-backdrop-image': `url(${JSON.stringify(slide.mobileSrc)})`,
+                  } as CSSProperties
                 }
               >
                 <picture className="hero-slide-picture absolute inset-0">
@@ -46,7 +49,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                     aria-hidden={slide !== active}
                     fill
                     unoptimized
-                    className="hero-slide-photo object-contain md:object-right"
+                    className="hero-slide-photo object-contain object-center md:object-right"
                     data-zoom={slide === active && loaded.includes(slide.src)}
                     src={slide.src}
                     loading="eager"
